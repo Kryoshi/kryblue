@@ -37,6 +37,9 @@ REPO
 # ============================================================
 
 packages=(
+  # Utilities
+  libunrar
+
   # Development
   git
   gh
