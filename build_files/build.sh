@@ -9,7 +9,13 @@ cp -a /ctx/system_files/. /
 # Repositories
 # ============================================================
 
-# RPM Fusion is already available in Universal Blue main images.
+# RPM Fusion
+FEDORA_VERSION="$(rpm -E %fedora)"
+
+dnf5 install -y \
+  "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${FEDORA_VERSION}.noarch.rpm" \
+  "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${FEDORA_VERSION}.noarch.rpm"
+
 
 # Docker CE
 curl -fsSL --retry 3 \
