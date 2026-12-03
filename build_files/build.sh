@@ -9,14 +9,6 @@ cp -a /ctx/system_files/. /
 # Repositories
 # ============================================================
 
-# RPM Fusion
-FEDORA_VERSION="$(rpm -E %fedora)"
-
-dnf5 install -y \
-  "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-${FEDORA_VERSION}.noarch.rpm" \
-  "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-${FEDORA_VERSION}.noarch.rpm"
-
-
 # Docker CE
 curl -fsSL --retry 3 \
   https://download.docker.com/linux/fedora/docker-ce.repo \
@@ -43,9 +35,6 @@ REPO
 # ============================================================
 
 packages=(
-  # Utilities
-  libunrar
-
   # Development
   git
   gh
@@ -85,6 +74,39 @@ packages=(
 )
 
 dnf5 install -y "${packages[@]}"
+
+# ============================================================
+# libunrar — STALKER GAMMA archive extraction
+# ============================================================
+
+# Ensure RPM Fusion signing keys are available
+dnf5 install -y distribution-gpg-keys
+
+# Configure RPM Fusion Nonfree, restricted to libunrar
+cat > /etc/yum.repos.d/libunrar.repo <<'REPO'
+[libunrar]
+name=RPM Fusion Nonfree $releasever - libunrar
+metalink=https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-$releasever&arch=$basearch
+enabled=0
+gpgcheck=1
+gpgkey=file:///usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-nonfree-fedora-$releasever
+includepkgs=libunrar
+
+[libunrar-updates]
+name=RPM Fusion Nonfree $releasever - libunrar Updates
+metalink=https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-updates-released-$releasever&arch=$basearch
+enabled=0
+gpgcheck=1
+gpgkey=file:///usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-nonfree-fedora-$releasever
+includepkgs=libunrar
+REPO
+
+# Install libunrar with package signature verification
+dnf5 install -y --enablerepo=libunrar,libunrar-updates \
+  libunrar
+
+# Remove RPM Fusion repositories from the final image
+rm -f /etc/yum.repos.d/libunrar.repo
 
 # ============================================================
 # Shatter Shell (Pop Shell replacement)
