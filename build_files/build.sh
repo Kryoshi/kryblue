@@ -55,6 +55,7 @@ packages=(
   gamemode
   mangohud
   protontricks
+  vkBasalt
 
   # GNOME Extensions
   gnome-shell-extension-appindicator
