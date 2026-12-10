@@ -77,39 +77,6 @@ packages=(
 dnf5 install -y "${packages[@]}"
 
 # ============================================================
-# libunrar — STALKER GAMMA archive extraction
-# ============================================================
-
-# Ensure RPM Fusion signing keys are available
-dnf5 install -y distribution-gpg-keys
-
-# Configure RPM Fusion Nonfree, restricted to libunrar
-cat > /etc/yum.repos.d/libunrar.repo <<'REPO'
-[libunrar]
-name=RPM Fusion Nonfree $releasever - libunrar
-metalink=https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-$releasever&arch=$basearch
-enabled=0
-gpgcheck=1
-gpgkey=file:///usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-nonfree-fedora-$releasever
-includepkgs=libunrar
-
-[libunrar-updates]
-name=RPM Fusion Nonfree $releasever - libunrar Updates
-metalink=https://mirrors.rpmfusion.org/metalink?repo=nonfree-fedora-updates-released-$releasever&arch=$basearch
-enabled=0
-gpgcheck=1
-gpgkey=file:///usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-nonfree-fedora-$releasever
-includepkgs=libunrar
-REPO
-
-# Install libunrar with package signature verification
-dnf5 install -y --enablerepo=libunrar,libunrar-updates \
-  libunrar
-
-# Remove RPM Fusion repositories from the final image
-rm -f /etc/yum.repos.d/libunrar.repo
-
-# ============================================================
 # Shatter Shell (Pop Shell replacement)
 # ============================================================
 
